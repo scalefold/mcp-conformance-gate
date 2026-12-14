@@ -12,6 +12,6 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/conformance": "0.2.0-alpha.11"
+    "@modelcontextprotocol/conformance": "0.2.0-alpha.12"
   }
 }
