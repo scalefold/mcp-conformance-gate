@@ -1,0 +1,17 @@
+{
+  "name": "mcp-conformance-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fail-closed MCP HTTP server conformance gate for GitHub Actions",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/conformance": "0.2.0-alpha.11"
+  }
+}

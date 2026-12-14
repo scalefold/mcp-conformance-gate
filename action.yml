@@ -1,0 +1,97 @@
+name: 'MCP Conformance Gate'
+description: 'Fail-closed MCP HTTP server conformance gate with per-check applicability classification and pinned runner manifest verification.'
+author: 'Scalefold'
+
+inputs:
+  mode:
+    description: "Gate mode: 'applicability' (per-check classification) or 'expected-failures' (scenario baseline)."
+    required: false
+    default: 'applicability'
+  server-command:
+    description: 'Shell command to start the MCP HTTP server. Receives PORT, MCP_CONFORMANCE_PORT, and MCP_CONFORMANCE_HOST=127.0.0.1.'
+    required: false
+    default: ''
+  server-url:
+    description: 'URL of an already-running MCP HTTP server (mutually exclusive with server-command).'
+    required: false
+    default: ''
+  server-path:
+    description: 'HTTP endpoint path appended to http://127.0.0.1:$PORT when server-command is used.'
+    required: false
+    default: '/mcp'
+  server-identity:
+    description: 'Human-readable server identity recorded in run metadata.'
+    required: false
+    default: ''
+  requirements:
+    description: 'MCP conformance requirements date passed to @modelcontextprotocol/conformance.'
+    required: false
+    default: '2026-07-28'
+  manifest:
+    description: 'Path to pinned scenario manifest. Defaults to manifests/<requirements>-server.txt in this action.'
+    required: false
+    default: ''
+  classification:
+    description: 'Path to applicability classification JSON (required when mode is applicability).'
+    required: false
+    default: ''
+  baseline:
+    description: 'Path to expected-failures baseline JSON (optional when mode is expected-failures).'
+    required: false
+    default: ''
+  pending-manifest:
+    description: 'Path to pending scenario manifest (optional when mode is expected-failures).'
+    required: false
+    default: ''
+  pending-classifications:
+    description: 'Path to pending classifications JSON (optional when mode is expected-failures).'
+    required: false
+    default: ''
+  results-dir:
+    description: 'Directory where run artifacts and reports are written. Defaults to a temp directory under RUNNER_TEMP.'
+    required: false
+    default: ''
+  readiness-timeout:
+    description: 'Maximum seconds to wait for server/discover readiness.'
+    required: false
+    default: '30'
+  server-timeout:
+    description: 'Maximum seconds for the conformance runner invocation.'
+    required: false
+    default: '900'
+
+outputs:
+  gate:
+    description: "Gate outcome: 'pass' or 'fail'."
+    value: ${{ steps.gate.outputs.gate }}
+  report-path:
+    description: 'Path to the generated JSON conformance report.'
+    value: ${{ steps.gate.outputs.report-path }}
+  results-dir:
+    description: 'Path to the run artifacts directory.'
+    value: ${{ steps.gate.outputs.results-dir }}
+  summary:
+    description: 'One-line human-readable conformance summary.'
+    value: ${{ steps.gate.outputs.summary }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_SERVER_COMMAND: ${{ inputs.server-command }}
+        INPUT_SERVER_URL: ${{ inputs.server-url }}
+        INPUT_SERVER_PATH: ${{ inputs.server-path }}
+        INPUT_SERVER_IDENTITY: ${{ inputs.server-identity }}
+        INPUT_REQUIREMENTS: ${{ inputs.requirements }}
+        INPUT_MANIFEST: ${{ inputs.manifest }}
+        INPUT_CLASSIFICATION: ${{ inputs.classification }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_PENDING_MANIFEST: ${{ inputs.pending-manifest }}
+        INPUT_PENDING_CLASSIFICATIONS: ${{ inputs.pending-classifications }}
+        INPUT_RESULTS_DIR: ${{ inputs.results-dir }}
+        INPUT_READINESS_TIMEOUT: ${{ inputs.readiness-timeout }}
+        INPUT_SERVER_TIMEOUT: ${{ inputs.server-timeout }}
+      run: bash "${{ github.action_path }}/src/run.sh"
